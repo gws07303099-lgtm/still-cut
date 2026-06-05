@@ -1,0 +1,24 @@
+# 테스트/원본 사진 (대용량 바이너리 — 커밋 금지)
+테스트 사진_*/
+*.JPG
+*.jpg
+*.jpeg
+*.png
+*.ARW
+*.arw
+*.bmp
+*.tiff
+*.webp
+
+# 도구 산출물
+ok/
+analysis_cache.json
+result_report.txt
+run_*.log
+
+# 파이썬 캐시
+__pycache__/
+*.pyc
+
+# 로컬 설정
+.claude/

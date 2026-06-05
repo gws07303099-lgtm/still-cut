@@ -1,0 +1,6 @@
+opencv-python
+numpy
+imagehash
+tqdm
+Pillow
+mediapipe

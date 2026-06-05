@@ -1,0 +1,14 @@
+{
+  "blur_threshold": 10,
+  "duplicate_hash_distance": 4,
+  "keep_per_group": 3,
+  "max_peripheral_faces": 8,
+  "center_zone_ratio": 0.6,
+  "eye_blink_threshold": 0.5,
+  "eye_max_faces": 3,
+  "score_cutoff": 80,
+  "score_weights": {"focus": 0.4, "eye": 0.2, "exposure": 0.2, "composition": 0.2},
+  "rank_prefix": false,
+  "workers": 0,
+  "supported_extensions": [".jpg", ".jpeg", ".png", ".bmp", ".tiff", ".webp"]
+}
