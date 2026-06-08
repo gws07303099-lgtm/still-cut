@@ -8,7 +8,7 @@
   :root{
     --bg:#0f1117; --card:#1a1d27; --card2:#222633; --line:#2c3142;
     --txt:#e6e8ef; --dim:#9aa3b8; --accent:#5b9dff; --good:#3ecf8e;
-    --warn:#ffb454; --bad:#ff6b6b; --eye:#c08bff; --code:#11141c;
+    --warn:#ffb454; --bad:#ff6b6b; --eye:#c08bff; --score:#ffd166; --code:#11141c;
   }
   *{box-sizing:border-box;}
   body{
@@ -38,6 +38,18 @@
     border:1px solid #4a2c2c; border-left:4px solid var(--bad);}
   .rule b{color:var(--bad);}
 
+  /* 2단 레이어 카드 */
+  .layers{display:grid; grid-template-columns:1fr 1fr; gap:16px; margin:20px 0;}
+  .layer{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:20px 22px;}
+  .layer.l1{border-left:4px solid var(--bad);}
+  .layer.l2{border-left:4px solid var(--score);}
+  .layer .tag2{font-size:.78rem; letter-spacing:.4px; color:var(--dim);}
+  .layer h4{margin:6px 0 8px; font-size:1.12rem;}
+  .layer.l1 h4{color:#ff9b8a;}
+  .layer.l2 h4{color:var(--score);}
+  .layer p{margin:0; color:var(--dim); font-size:.93rem;}
+  @media(max-width:640px){.layers{grid-template-columns:1fr;}}
+
   /* 파이프라인 */
   .pipe{display:flex; flex-direction:column; gap:14px; margin:20px 0;}
   .step{display:flex; align-items:flex-start; gap:16px; background:var(--card);
@@ -58,6 +70,7 @@
   .chip.crowd{color:#7fd6ff; border-color:#1c3a4a;}
   .chip.eye{color:var(--eye); border-color:#3a2c4a;}
   .chip.dup{color:var(--good); border-color:#1c4a35;}
+  .chip.score{color:var(--score); border-color:#4a401c;}
 
   /* 코드 */
   code{background:var(--code); padding:2px 7px; border-radius:6px;
@@ -77,7 +90,7 @@
   .def{color:var(--accent); font-weight:600;}
 
   /* 결과 박스 */
-  .result{display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr));
+  .result{display:grid; grid-template-columns:repeat(auto-fit,minmax(120px,1fr));
     gap:12px; margin:18px 0;}
   .stat{background:var(--card); border:1px solid var(--line);
     border-radius:12px; padding:16px; text-align:center;}
@@ -88,10 +101,22 @@
   .stat.crowd .n{color:#7fd6ff;}
   .stat.eye .n{color:var(--eye);}
   .stat.dup .n{color:#8fe;}
+  .stat.score .n{color:var(--score);}
+
+  /* 점수 가중치 막대 */
+  .weights{display:flex; flex-direction:column; gap:10px; margin:16px 0;}
+  .wrow{display:flex; align-items:center; gap:12px;}
+  .wrow .name{flex:none; width:120px; font-size:.9rem;}
+  .wrow .bar{flex:1; height:14px; background:var(--card2); border-radius:8px; overflow:hidden;}
+  .wrow .fill{height:100%; border-radius:8px;}
+  .wrow .pct{flex:none; width:44px; text-align:right; font-size:.85rem; color:var(--dim);}
 
   .note{background:#1c2230; border:1px solid #2a3550; border-left:4px solid var(--accent);
     border-radius:10px; padding:14px 18px; margin:14px 0; font-size:.93rem; color:var(--dim);}
   .note b{color:var(--accent);}
+  .scorebox{background:#241f10; border:1px solid #4a401c; border-left:4px solid var(--score);
+    border-radius:10px; padding:14px 18px; margin:14px 0; font-size:.93rem; color:var(--dim);}
+  .scorebox b{color:var(--score);}
   .warnbox{background:#241e14; border:1px solid #4a3a1c; border-left:4px solid var(--warn);
     border-radius:10px; padding:14px 18px; margin:14px 0; font-size:.93rem;}
   ul.tidy{margin:8px 0; padding-left:22px;}
@@ -111,39 +136,60 @@
   <header class="hero">
     <div class="badge">Python · Windows · 사진 자동 선별 도구</div>
     <h1>📸 사진 분류 자동화</h1>
-    <p>드라마 촬영 스틸컷 수천 장에서 못 쓸 사진을 자동으로 걸러내는 도구</p>
+    <p>드라마 촬영 스틸컷 수천 장에서 못 쓸 사진을 걸러내고, 잘 나온 사진을 점수로 골라주는 도구</p>
   </header>
 
   <!-- 한 줄 소개 -->
   <p class="lead">
-    드라마 촬영 스틸컷(보통 <strong>1,000~7,000장</strong>) 중에서
-    <strong>초점 나간 사진 · 군중에 묻힌 사진 · 눈 감은 사진 · 중복(연사) 사진</strong>을
-    자동으로 골라내고, <strong>쓸만한 사진만 <code>ok</code> 폴더에 복사</strong>해 줍니다.
+    드라마 촬영 스틸컷(보통 <strong>1,000~7,000장</strong>)에서 먼저
+    <strong>초점 나간 · 군중에 묻힌 · 눈 감은 · 중복(연사) 사진</strong>을 걸러내고,
+    살아남은 사진에 다시 <strong>0~100점 종합 점수</strong>를 매겨
+    <strong>잘 나온 컷만 <code>ok</code> 폴더에 복사</strong>해 줍니다.
     PD가 손으로 수천 장을 넘겨보던 1차 선별을 컴퓨터가 대신합니다.
   </p>
 
   <div class="card rule">
     <b>⛔ 가장 중요한 원칙</b> — 원본 파일은 <b>절대 이동하거나 삭제하지 않습니다.</b>
-    합격한 사진의 <b>복사본만</b> <code>ok</code> 폴더에 만들기 때문에,
+    선택된 사진의 <b>복사본만</b> <code>ok</code> 폴더에 만들기 때문에,
     잘못 걸러져도 원본은 그대로 남아 있어 안전합니다.
+  </div>
+
+  <!-- 2단 레이어 개념 -->
+  <h2>🧠 두 단계로 거릅니다</h2>
+  <p>이 도구의 핵심은 <b>"버리기"와 "고르기"를 분리</b>한다는 점입니다.</p>
+  <div class="layers">
+    <div class="layer l1">
+      <div class="tag2">1차 — 게이트</div>
+      <h4>명백히 망한 컷 버리기</h4>
+      <p>흐림 · 군중 · 눈 감김 · 중복처럼 <b>누가 봐도 못 쓰는 사진</b>을 먼저 제거합니다.
+      통과율이 높은, 느슨한 1차 필터입니다.</p>
+    </div>
+    <div class="layer l2">
+      <div class="tag2">2차 — 종합 점수 랭킹</div>
+      <h4>잘 나온 컷 고르기</h4>
+      <p>게이트를 통과한 사진에 <b>0~100점</b>을 매겨,
+      <code>score_cutoff</code> 미만은 추가로 떨어뜨립니다.
+      '안 망한 사진'을 넘어 '잘 나온 사진'만 남깁니다.</p>
+    </div>
   </div>
 
   <!-- 처리 과정 -->
   <h2>🔄 사진을 어떻게 걸러내나요?</h2>
-  <p>사진 한 폴더를 넣으면 아래 4가지 기준으로 차례차례 걸러냅니다.</p>
+  <p>사진 한 폴더를 넣으면 아래 순서로 차례차례 처리합니다.</p>
 
   <div class="chips">
     <span class="chip blur">① 흐린 사진</span>
     <span class="chip crowd">② 주변부 인물 과다</span>
     <span class="chip eye">③ 눈 감김</span>
     <span class="chip dup">④ 중복(연사)</span>
+    <span class="chip score">⑤ 종합 점수 컷오프</span>
   </div>
 
   <div class="pipe">
     <div class="step">
       <div class="num blur">1</div>
       <div class="body">
-        <h4>초점(흐림) 검사 <span class="tag">blur</span></h4>
+        <h4>초점(흐림) 검사 <span class="tag">blur · 게이트</span></h4>
         <p>얼굴을 찾아 <b>중앙 인물의 얼굴 영역</b>이 얼마나 선명한지 측정합니다.
         흐릿하면 탈락. (얼굴이 없으면 사진 전체로 판단)</p>
       </div>
@@ -152,7 +198,7 @@
     <div class="step">
       <div class="num crowd">2</div>
       <div class="body">
-        <h4>군중샷 검사 <span class="tag">crowd</span></h4>
+        <h4>군중샷 검사 <span class="tag">crowd · 게이트</span></h4>
         <p>화면 <b>중앙 밖(주변부)에 얼굴이 너무 많으면</b> 단체/배경 군중샷으로 보고 탈락시킵니다.</p>
       </div>
     </div>
@@ -160,7 +206,7 @@
     <div class="step">
       <div class="num eye">3</div>
       <div class="body">
-        <h4>눈 감김 검사 <span class="tag">eye</span></h4>
+        <h4>눈 감김 검사 <span class="tag">eye · 게이트</span></h4>
         <p>AI 얼굴 분석(MediaPipe)으로 <b>중앙 인물이 눈을 감았는지</b> 점수(0~1)로 판정합니다.
         한 명이라도 눈을 감았으면 탈락. 인물이 너무 많은 앙상블 컷은 판정을 건너뜁니다.</p>
       </div>
@@ -169,24 +215,66 @@
     <div class="step">
       <div class="num dup">4</div>
       <div class="body">
-        <h4>중복(연사) 정리 <span class="tag">duplicate</span></h4>
+        <h4>중복(연사) 정리 <span class="tag">duplicate · 게이트</span></h4>
         <p>거의 똑같은 사진들을 한 묶음으로 보고, 그 안에서 <b>가장 선명한 몇 장만 남기고</b> 나머지는 탈락.
         연사로 찍힌 같은 장면이 수십 장씩 쌓이는 걸 막아줍니다.</p>
+      </div>
+    </div>
+    <div class="arrow">▼</div>
+    <div class="step" style="border-color:#4a401c;">
+      <div class="num" style="color:var(--score);">5</div>
+      <div class="body">
+        <h4 style="color:var(--score);">종합 점수 랭킹 <span class="tag">score · 2차 선별</span></h4>
+        <p>여기까지 살아남은 사진에 <b>선명도·눈 뜸·노출·구도</b>를 합쳐 <b>0~100점</b>을 매기고,
+        기준점(<code>score_cutoff</code>) 미만은 추가로 떨어뜨립니다.
+        선명도는 이번 촬영분 안에서의 <b>상대 순위(백분위)</b>로 매겨 "이 묶음에서 잘 나온 순"이 됩니다.</p>
       </div>
     </div>
     <div class="arrow">▼</div>
     <div class="step" style="border-color:#1c4a35;">
       <div class="num" style="color:var(--good);">✓</div>
       <div class="body">
-        <h4 style="color:var(--good);">합격 → <code>ok</code> 폴더에 복사</h4>
-        <p>위 4단계를 모두 통과한 사진의 복사본을 <code>ok</code> 폴더에 모으고, 탈락 내역은 리포트로 정리합니다.</p>
+        <h4 style="color:var(--good);">최종 선택 → <code>ok</code> 폴더에 복사</h4>
+        <p>위 단계를 모두 통과하고 점수 기준을 넘은 사진의 복사본을 <code>ok</code> 폴더에 모으고,
+        탈락 내역과 최종 선택 점수 랭킹은 리포트로 정리합니다.</p>
       </div>
     </div>
   </div>
 
   <div class="note">
     <b>처리 순서가 중요합니다.</b> 흐림·군중·눈 감김 같은 "확실한 불합격"을 <b>먼저</b> 걸러낸 뒤
-    마지막에 중복을 정리합니다. 그래야 "눈 감은 컷"이 연사 묶음에서 살아남는 일이 없습니다.
+    중복을 정리하고, <b>마지막에</b> 종합 점수로 한 번 더 선별합니다.
+    그래야 "눈 감은 컷"이 연사 묶음에서 살아남는 일이 없습니다.
+  </div>
+
+  <!-- 종합 점수 자세히 -->
+  <h2>🎚 종합 점수는 어떻게 매기나요?</h2>
+  <p>4가지 항목을 가중치로 합쳐 <b>0~100점</b>을 만듭니다. (기본 가중치 — <code>config.json</code>에서 조정 가능)</p>
+  <div class="weights">
+    <div class="wrow"><div class="name">선명도 focus</div>
+      <div class="bar"><div class="fill" style="width:40%; background:var(--accent);"></div></div>
+      <div class="pct">40%</div></div>
+    <div class="wrow"><div class="name">눈 뜸 eye</div>
+      <div class="bar"><div class="fill" style="width:20%; background:var(--eye);"></div></div>
+      <div class="pct">20%</div></div>
+    <div class="wrow"><div class="name">노출 exposure</div>
+      <div class="bar"><div class="fill" style="width:20%; background:var(--warn);"></div></div>
+      <div class="pct">20%</div></div>
+    <div class="wrow"><div class="name">구도 composition</div>
+      <div class="bar"><div class="fill" style="width:20%; background:var(--good);"></div></div>
+      <div class="pct">20%</div></div>
+  </div>
+  <div class="scorebox">
+    <b>💡 선명도(focus)는 상대 평가</b> — 절대 기준이 아니라 이번 촬영분 통과분 안에서의
+    <b>백분위(잘 나온 순)</b>로 매깁니다. 그래서 어두운 촬영분이든 밝은 촬영분이든
+    "그 묶음에서 가장 선명한 컷"이 높은 점수를 받습니다.
+    눈 뜸·노출·구도는 0~1 절대 점수입니다.
+  </div>
+  <div class="note">
+    <b>더/덜 고르고 싶으면</b> <code>score_cutoff</code> 하나만 바꾸면 됩니다.
+    높이면 더 깐깐하게(적게) 선별, 낮추면 더 너그럽게(많이) 선별.
+    <code>rank_prefix</code>를 켜면 복사본 파일명 앞에 <code>087_</code>처럼 점수가 붙어
+    <b>탐색기에서 이름순 정렬 = 잘 나온 순</b>으로 볼 수 있습니다.
   </div>
 
   <!-- 실행 방법 -->
@@ -195,6 +283,9 @@
   <pre><code>python filter_photos.py --input "사진이 들어있는 폴더 경로"</code></pre>
   <p>예시:</p>
   <pre><code>python "C:\Users\bamboo\Desktop\wooboy\work space\사진 분류 자동화\filter_photos.py" --input "D:\스틸컷\EP01"</code></pre>
+  <p style="color:var(--dim); font-size:.9rem;">
+    처리는 4단계로 진행됩니다: <code>[1/4] 분석 → [2/4] 중복 → [3/4] 종합 점수 랭킹 → [4/4] 복사</code>
+  </p>
 
   <!-- 출력 결과 -->
   <h2>📂 실행하면 생기는 것</h2>
@@ -202,24 +293,31 @@
   <div class="card">
     <div class="files">
       입력폴더/<br>
-      ├── <b>ok/</b> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ← 최종 선택된 사진의 <b>복사본</b><br>
-      └── <b>result_report.txt</b> &nbsp;← 어떤 사진이 왜 탈락했는지 목록 + 통계 요약
+      ├── <b>ok/</b> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ← 최종 선택된 사진의 <b>복사본</b> (종합 점수 ≥ 기준점)<br>
+      └── <b>result_report.txt</b> &nbsp;← 탈락 목록 + 통계 요약 + <b>최종 선택 점수 랭킹</b>
     </div>
+  </div>
+  <div class="note">
+    재실행할 때마다 <code>ok</code> 폴더의 기존 <b>파일</b>만 비우고 새로 채웁니다(이전 선택분 누적 방지).
+    하위 폴더와 원본은 건드리지 않습니다.
   </div>
 
   <!-- 실측 예시 -->
   <h2>📊 실제 돌려본 결과 (예시)</h2>
-  <p>테스트 폴더 <b>3,489장</b>을 처리했을 때의 결과입니다.</p>
+  <p>테스트 폴더 <b>3,489장</b>을 1차 게이트로 처리했을 때의 결과입니다.
+  여기에 2차 종합 점수 컷오프가 더해지면 최종 선택은 기준점에 따라 더 줄어듭니다.</p>
   <div class="result">
     <div class="stat"><div class="n">3,489</div><div class="l">전체 사진</div></div>
     <div class="stat blur"><div class="n">155</div><div class="l">흐림 탈락</div></div>
     <div class="stat crowd"><div class="n">75</div><div class="l">군중샷 탈락</div></div>
     <div class="stat eye"><div class="n">59</div><div class="l">눈 감김 탈락</div></div>
     <div class="stat dup"><div class="n">95</div><div class="l">중복 탈락</div></div>
-    <div class="stat final"><div class="n">3,105</div><div class="l">✓ 최종 선택</div></div>
+    <div class="stat score"><div class="n">+α</div><div class="l">점수 컷오프 탈락</div></div>
+    <div class="stat final"><div class="n">~3,105</div><div class="l">✓ 게이트 통과</div></div>
   </div>
   <p style="color:var(--dim); font-size:.9rem;">
-    ※ 약 11%(384장)를 자동으로 걸러내고, 검수할 사진을 3,105장으로 줄였습니다.
+    ※ 게이트만으로 약 11%(384장)를 걸러냈고, 그 위에 종합 점수 컷오프로
+    "그저 안 망한" 사진까지 더 추려 검수량을 줄입니다.
   </p>
 
   <!-- 설정 -->
@@ -243,6 +341,12 @@
         <td>눈 감김 점수가 이 값을 넘으면 탈락. <b>낮출수록 더 엄격</b></td></tr>
       <tr><td><code>eye_max_faces</code></td><td class="def">3</td>
         <td>중앙 인물이 이 수를 넘으면 눈 감김 판정 생략(앙상블 컷 보호)</td></tr>
+      <tr style="background:#1f1c10;"><td><code>score_cutoff</code></td><td class="def" style="color:var(--score);">80</td>
+        <td><b>🎚 2차 선별 기준점.</b> 종합 점수가 이 값 미만이면 탈락. <b>높일수록 더 적극적으로 선별</b></td></tr>
+      <tr style="background:#1f1c10;"><td><code>score_weights</code></td><td class="def" style="color:var(--score);">0.4 / 0.2 / 0.2 / 0.2</td>
+        <td>종합 점수 가중치(focus / eye / exposure / composition, 합 1.0)</td></tr>
+      <tr style="background:#1f1c10;"><td><code>rank_prefix</code></td><td class="def" style="color:var(--score);">false</td>
+        <td><code>true</code>면 복사본 파일명 앞에 <code>087_</code> 점수 프리픽스 → <b>탐색기 이름순 = 품질순</b></td></tr>
       <tr><td><code>workers</code></td><td class="def">0</td>
         <td>병렬 처리 스레드 수. <b>0이면 자동</b>(CPU에 맞춰 설정)</td></tr>
       <tr><td><code>supported_extensions</code></td><td class="def">jpg 등</td>
@@ -250,9 +354,11 @@
     </tbody>
   </table>
   <div class="note">
-    <b>💡 빠른 재실행 팁</b> — <code>eye_blink_threshold</code>, <code>duplicate_hash_distance</code>,
-    <code>keep_per_group</code> 같은 "탈락 기준"만 바꾸면 분석을 다시 안 하고 <b>몇 초 만에</b> 끝납니다.
-    (한 번 분석한 결과를 <code>analysis_cache.json</code>에 저장해 두기 때문)
+    <b>💡 빠른 재실행 팁</b> — <code>score_cutoff</code>, <code>score_weights</code>, <code>rank_prefix</code>,
+    <code>eye_blink_threshold</code>, <code>duplicate_hash_distance</code>, <code>keep_per_group</code> 같은
+    "탈락·선별 기준"만 바꾸면 분석을 다시 안 하고 <b>몇 초 만에</b> 끝납니다
+    (분석 결과를 <code>analysis_cache.json</code>에 저장해 두기 때문).
+    단 <code>center_zone_ratio</code>·<code>eye_max_faces</code>는 분석값 자체를 바꾸므로 캐시를 지우고 재분석해야 합니다.
   </div>
 
   <!-- 튜닝 도구 -->
@@ -284,7 +390,7 @@ python tune_threshold.py --input "..." --keep 2,3 --distances 3,4,6 --target-rec
       사진 분류 자동화/<br>
       ├── <b>filter_photos.py</b> &nbsp;&nbsp;&nbsp; ← 메인 스크립트(이걸 실행)<br>
       ├── <b>tune_threshold.py</b> &nbsp;&nbsp; ← 설정값 자동 비교 도구<br>
-      ├── <b>config.json</b> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ← 걸러내는 기준 설정<br>
+      ├── <b>config.json</b> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ← 걸러내는 기준 + 점수 설정<br>
       ├── <b>face_landmarker.task</b> ← 눈 감김 감지용 AI 모델(필수, 약 3.7MB)<br>
       ├── <b>CLAUDE.md</b> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ← 개발자용 기술 문서<br>
       └── <b>requirements.txt</b> &nbsp;&nbsp; ← 설치 패키지 목록
